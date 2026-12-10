@@ -13,7 +13,6 @@ import (
 	"github.com/cosi-project/runtime/pkg/safe"
 	"github.com/cosi-project/runtime/pkg/state"
 	"github.com/cosi-project/runtime/pkg/state/impl/inmem"
-	"github.com/cosi-project/runtime/pkg/state/impl/namespaced"
 	"github.com/siderolabs/talos/pkg/machinery/api/common"
 	"github.com/siderolabs/talos/pkg/machinery/api/machine"
 	talosconfig "github.com/siderolabs/talos/pkg/machinery/config"
@@ -56,8 +55,8 @@ func newMachineService(t *testing.T) *services.MachineService {
 
 	return services.NewMachineService(
 		"test-machine-id",
-		state.WrapCore(namespaced.NewState(inmem.Build)),
-		state.WrapCore(namespaced.NewState(inmem.Build)),
+		state.WrapCore(inmem.NewState()),
+		state.WrapCore(inmem.NewState()),
 		[]string{"factory.talos.dev"},
 		zaptest.NewLogger(t),
 		nil,
@@ -83,8 +82,8 @@ apiVersion: v1alpha1
 kind: KmsgLogConfig
 name: omni-kmsg
 url: "tcp://[fdae:41e4:649b:9303::1]:8092"`
-	apidState := state.WrapCore(namespaced.NewState(inmem.Build))
-	globalState := state.WrapCore(namespaced.NewState(inmem.Build))
+	apidState := state.WrapCore(inmem.NewState())
+	globalState := state.WrapCore(inmem.NewState())
 	logger := zaptest.NewLogger(t)
 	machineService := services.NewMachineService("test-machine-id", apidState, globalState, []string{"factory.talos.dev"}, logger, nil)
 
@@ -137,7 +136,7 @@ clusterSecret: c2VjcmV0
 func newMachineServiceWithSecurityState(t *testing.T, secureBoot bool) (*services.MachineService, state.State) {
 	t.Helper()
 
-	globalState := state.WrapCore(namespaced.NewState(inmem.Build))
+	globalState := state.WrapCore(inmem.NewState())
 
 	require.NoError(t, globalState.Create(t.Context(), emu.NewMachineStatus(emu.NamespaceName, testMachineID)))
 
@@ -223,8 +222,8 @@ func TestRebootRotatesBootID(t *testing.T) {
 }
 
 func TestRebootUpdatesBootIDResource(t *testing.T) {
-	st := state.WrapCore(namespaced.NewState(inmem.Build))
-	svc := services.NewMachineService(testMachineID, st, state.WrapCore(namespaced.NewState(inmem.Build)), factoryHosts, zaptest.NewLogger(t), nil)
+	st := state.WrapCore(inmem.NewState())
+	svc := services.NewMachineService(testMachineID, st, state.WrapCore(inmem.NewState()), factoryHosts, zaptest.NewLogger(t), nil)
 
 	_, err := svc.Reboot(t.Context(), &machine.RebootRequest{})
 	require.NoError(t, err)
@@ -258,7 +257,7 @@ func newInstalledMachineServiceWithBootConfig(t *testing.T, bootConfig talosconf
 	t.Helper()
 
 	st := newLifecycleState(t, true)
-	globalState := state.WrapCore(namespaced.NewState(inmem.Build))
+	globalState := state.WrapCore(inmem.NewState())
 
 	require.NoError(t, globalState.Create(t.Context(), emu.NewMachineStatus(emu.NamespaceName, testMachineID)))
 
@@ -489,7 +488,7 @@ url: "tcp://[fdae:41e4:649b:9303::1]:8092"
 
 func TestApplyTryModeInMaintenanceRollsBack(t *testing.T) {
 	st := newLifecycleState(t, true)
-	svc := services.NewMachineService(testMachineID, st, state.WrapCore(namespaced.NewState(inmem.Build)), factoryHosts, zap.NewNop(), nil)
+	svc := services.NewMachineService(testMachineID, st, state.WrapCore(inmem.NewState()), factoryHosts, zap.NewNop(), nil)
 
 	_, err := svc.ApplyConfiguration(t.Context(), &machine.ApplyConfigurationRequest{
 		Data: []byte(maintenanceConfig),
@@ -513,7 +512,7 @@ func TestApplyTryModeInMaintenanceRollsBack(t *testing.T) {
 
 func TestFailedResetKeepsTryModeRollback(t *testing.T) {
 	st := newLifecycleState(t, true)
-	svc := services.NewMachineService(testMachineID, st, state.WrapCore(namespaced.NewState(inmem.Build)), factoryHosts, zap.NewNop(), nil)
+	svc := services.NewMachineService(testMachineID, st, state.WrapCore(inmem.NewState()), factoryHosts, zap.NewNop(), nil)
 
 	_, err := svc.ApplyConfiguration(t.Context(), &machine.ApplyConfigurationRequest{
 		Data: []byte(maintenanceConfig),

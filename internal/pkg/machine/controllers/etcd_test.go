@@ -12,7 +12,6 @@ import (
 	"github.com/cosi-project/runtime/pkg/resource/rtestutils"
 	"github.com/cosi-project/runtime/pkg/state"
 	"github.com/cosi-project/runtime/pkg/state/impl/inmem"
-	"github.com/cosi-project/runtime/pkg/state/impl/namespaced"
 	"github.com/siderolabs/talos/pkg/machinery/config/container"
 	configv1alpha1 "github.com/siderolabs/talos/pkg/machinery/config/types/v1alpha1"
 	"github.com/siderolabs/talos/pkg/machinery/resources/config"
@@ -44,7 +43,7 @@ func TestEtcdControllerReconcilesOnConfig(t *testing.T) {
 
 	ctx := t.Context()
 
-	globalState := state.WrapCore(namespaced.NewState(inmem.Build))
+	globalState := state.WrapCore(inmem.NewState())
 	localState := startEtcdController(t, ctx, globalState, machineID)
 
 	// A control-plane config with no cluster status present yet. On the fixed controller the config event
@@ -76,7 +75,7 @@ func TestEtcdControllerControlPlanesRegisterOnBootstrap(t *testing.T) {
 
 	ctx := t.Context()
 
-	globalState := state.WrapCore(namespaced.NewState(inmem.Build))
+	globalState := state.WrapCore(inmem.NewState())
 
 	// Model different config-vs-bootstrap orderings across the control planes: two apply their config before
 	// the cluster bootstraps, the third only after (the case that regressed).
@@ -121,7 +120,7 @@ func TestEtcdControllerControlPlanesRegisterOnBootstrap(t *testing.T) {
 func startEtcdController(t *testing.T, ctx context.Context, globalState state.State, machineID string) state.State {
 	t.Helper()
 
-	localState := state.WrapCore(namespaced.NewState(inmem.Build))
+	localState := state.WrapCore(inmem.NewState())
 
 	require.NoError(t, globalState.Create(ctx, emu.NewMachineStatus(emu.NamespaceName, machineID)))
 

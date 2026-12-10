@@ -12,7 +12,6 @@ import (
 
 	"github.com/cosi-project/runtime/pkg/state"
 	"github.com/cosi-project/runtime/pkg/state/impl/inmem"
-	"github.com/cosi-project/runtime/pkg/state/impl/namespaced"
 	"github.com/siderolabs/crypto/x509"
 	"github.com/siderolabs/talos/pkg/machinery/config/container"
 	"github.com/siderolabs/talos/pkg/machinery/config/types/security"
@@ -45,7 +44,7 @@ func TestWithTransportCredentials(t *testing.T) {
 
 	t.Cleanup(server.Stop)
 
-	st := state.WrapCore(namespaced.NewState(inmem.Build))
+	st := state.WrapCore(inmem.NewState())
 
 	dial := func() error {
 		transportCredentials, credentialsErr := controllers.WithTransportCredentials(t.Context(), st, false)

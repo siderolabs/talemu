@@ -13,13 +13,13 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-func registerKey(ctx context.Context, cli *auth.Client, key *pgp.Key, email string, opts ...auth.RegisterPGPPublicKeyOption) error {
+func registerKey(ctx context.Context, cli *auth.Client, key *pgp.Key, email string) error {
 	armoredPublicKey, err := key.ArmorPublic()
 	if err != nil {
 		return err
 	}
 
-	_, err = cli.RegisterPGPPublicKey(ctx, email, []byte(armoredPublicKey), opts...)
+	_, err = cli.RegisterPGPPublicKey(ctx, email, []byte(armoredPublicKey))
 	if err != nil {
 		return err
 	}

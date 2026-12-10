@@ -392,7 +392,7 @@ func (ctrl *GRPCTLSController) generateWorker(ctx context.Context, r controller.
 		r.QueueReconcile()
 
 		// wait for the goroutine to finish, ignoring the error (should be context.Canceled)
-		<-errCh
+		<-errCh //nolint:errcheck
 
 		return nil
 	case err = <-errCh:

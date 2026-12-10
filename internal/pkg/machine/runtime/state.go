@@ -42,7 +42,7 @@ func NewState(path string, logger *zap.Logger, namespacedStates ...NamespacedSta
 
 	state := state.WrapCore(namespaced.NewState(func(n resource.Namespace) state.CoreState {
 		if n == meta.NamespaceName {
-			return inmem.NewState(n)
+			return inmem.NewState()
 		}
 
 		if st, ok := nsStates[n]; ok {
@@ -126,12 +126,14 @@ func newBoltStateBuilder(path string, options *bbolt.Options, compact bool, logg
 		return nil, nil, err
 	}
 
-	return func(ns resource.Namespace) state.CoreState {
-		return inmem.NewStateWithOptions(
-			inmem.WithBackingStore(boltStore.WithNamespace(ns)),
-			inmem.WithHistoryGap(20),
-			inmem.WithHistoryMaxCapacity(5000),
-		)(ns)
+	persistentState := inmem.NewStateWithOptions(
+		inmem.WithBackingStore(boltStore),
+		inmem.WithHistoryGap(20),
+		inmem.WithHistoryMaxCapacity(5000),
+	)
+
+	return func(resource.Namespace) state.CoreState {
+		return persistentState
 	}, boltStore, nil
 }
 

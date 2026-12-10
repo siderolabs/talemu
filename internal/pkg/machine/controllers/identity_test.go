@@ -15,7 +15,6 @@ import (
 	"github.com/cosi-project/runtime/pkg/safe"
 	"github.com/cosi-project/runtime/pkg/state"
 	"github.com/cosi-project/runtime/pkg/state/impl/inmem"
-	"github.com/cosi-project/runtime/pkg/state/impl/namespaced"
 	"github.com/siderolabs/image-factory/pkg/schematic"
 	"github.com/siderolabs/talos/pkg/machinery/config/container"
 	configv1alpha1 "github.com/siderolabs/talos/pkg/machinery/config/types/v1alpha1"
@@ -68,7 +67,7 @@ func TestMachineIdentityFollowsImage(t *testing.T) {
 
 	ctx := t.Context()
 
-	st := state.WrapCore(namespaced.NewState(inmem.Build))
+	st := state.WrapCore(inmem.NewState())
 
 	// the security state is seeded unowned at machine startup, carrying the static secure boot
 	// properties, exactly like the machine does
@@ -165,7 +164,7 @@ func TestMachineIdentityCheckerFailure(t *testing.T) {
 
 	ctx := t.Context()
 
-	st := state.WrapCore(namespaced.NewState(inmem.Build))
+	st := state.WrapCore(inmem.NewState())
 
 	securityState := runtime.NewSecurityStateSpec(runtime.NamespaceName)
 	require.NoError(t, st.Create(ctx, securityState))
@@ -206,7 +205,7 @@ func TestMachineIdentityConfigInstall(t *testing.T) {
 
 	ctx := t.Context()
 
-	st := state.WrapCore(namespaced.NewState(inmem.Build))
+	st := state.WrapCore(inmem.NewState())
 
 	securityState := runtime.NewSecurityStateSpec(runtime.NamespaceName)
 	require.NoError(t, st.Create(ctx, securityState))
@@ -291,7 +290,7 @@ func TestMachineIdentityUnparseableInstallImage(t *testing.T) {
 
 	ctx := t.Context()
 
-	st := state.WrapCore(namespaced.NewState(inmem.Build))
+	st := state.WrapCore(inmem.NewState())
 
 	// as if an enterprise image had been reported before, so that a controller which stops writing shows up:
 	// the state would simply stay as it is

@@ -41,13 +41,13 @@ func New(endpoint string) *ClientConfig {
 }
 
 // GetClient returns a test client for the default test email.
-func (t *ClientConfig) GetClient(publicKeyOpts ...authcli.RegisterPGPPublicKeyOption) (*client.Client, error) {
-	return t.GetClientForEmail(defaultEmail, publicKeyOpts...)
+func (t *ClientConfig) GetClient() (*client.Client, error) {
+	return t.GetClientForEmail(defaultEmail)
 }
 
 // GetClientForEmail returns a test client for the given email.
-func (t *ClientConfig) GetClientForEmail(email string, publicKeyOpts ...authcli.RegisterPGPPublicKeyOption) (*client.Client, error) {
-	signatureInterceptor := buildSignatureInterceptor(email, publicKeyOpts...)
+func (t *ClientConfig) GetClientForEmail(email string) (*client.Client, error) {
+	signatureInterceptor := buildSignatureInterceptor(email)
 
 	return client.New(
 		t.endpoint,
@@ -106,7 +106,7 @@ func TalosAPIKeyPrepareWithEmail(ctx context.Context, client *client.Client, con
 	return os.WriteFile(path, []byte(keyArmored), 0o600)
 }
 
-func buildSignatureInterceptor(email string, publicKeyOpts ...authcli.RegisterPGPPublicKeyOption) *interceptor.Interceptor {
+func buildSignatureInterceptor(email string) *interceptor.Interceptor {
 	userKeyFunc := func(ctx context.Context, cc *grpc.ClientConn, _ *interceptor.Options) (message.Signer, error) {
 		newKey, err := pgp.GenerateKey("", "", email, 4*time.Hour)
 		if err != nil {
@@ -115,7 +115,7 @@ func buildSignatureInterceptor(email string, publicKeyOpts ...authcli.RegisterPG
 
 		authCli := authcli.NewClient(cc)
 
-		err = registerKey(ctx, authCli, newKey, email, publicKeyOpts...)
+		err = registerKey(ctx, authCli, newKey, email)
 		if err != nil {
 			return nil, err
 		}

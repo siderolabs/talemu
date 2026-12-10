@@ -59,7 +59,7 @@ func NewRuntime(ctx context.Context, logger *zap.Logger, slot int, id string, gl
 	// The network namespace is kept in-memory: like in real Talos, its resources are runtime-derived and must not survive a reboot.
 	st, backingStore, err := NewState(
 		filepath.Join(stateDir, "state.db"), logger,
-		NamespacedState{Namespace: netres.NamespaceName, State: state.WrapCore(inmem.NewState(netres.NamespaceName))},
+		NamespacedState{Namespace: netres.NamespaceName, State: state.WrapCore(inmem.NewState())},
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create state %w", err)

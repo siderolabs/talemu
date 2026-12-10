@@ -16,7 +16,6 @@ import (
 	"github.com/cosi-project/runtime/pkg/safe"
 	"github.com/cosi-project/runtime/pkg/state"
 	"github.com/cosi-project/runtime/pkg/state/impl/inmem"
-	"github.com/cosi-project/runtime/pkg/state/impl/namespaced"
 	"github.com/siderolabs/talos/pkg/machinery/config/container"
 	configv1alpha1 "github.com/siderolabs/talos/pkg/machinery/config/types/v1alpha1"
 	"github.com/siderolabs/talos/pkg/machinery/resources/cluster"
@@ -193,7 +192,7 @@ func TestKubeSpanPeerStatusController(t *testing.T) {
 func startKubeSpanRuntime(t *testing.T, ctrl controller.Controller) state.State {
 	t.Helper()
 
-	st := state.WrapCore(namespaced.NewState(inmem.Build))
+	st := state.WrapCore(inmem.NewState())
 
 	rt, err := cosiruntime.NewRuntime(st, zaptest.NewLogger(t))
 	require.NoError(t, err)

@@ -14,7 +14,6 @@ import (
 	"github.com/cosi-project/runtime/pkg/safe"
 	"github.com/cosi-project/runtime/pkg/state"
 	"github.com/cosi-project/runtime/pkg/state/impl/inmem"
-	"github.com/cosi-project/runtime/pkg/state/impl/namespaced"
 	"github.com/siderolabs/talos/pkg/machinery/config/container"
 	configv1alpha1 "github.com/siderolabs/talos/pkg/machinery/config/types/v1alpha1"
 	"github.com/siderolabs/talos/pkg/machinery/resources/block"
@@ -39,8 +38,8 @@ func TestMachineStatusStuckBooting(t *testing.T) {
 
 	ctx := t.Context()
 
-	localState := state.WrapCore(namespaced.NewState(inmem.Build))
-	hostState := state.WrapCore(namespaced.NewState(inmem.Build))
+	localState := state.WrapCore(inmem.NewState())
+	hostState := state.WrapCore(inmem.NewState())
 
 	// The disk the config's install section points at.
 	require.NoError(t, hostState.Create(ctx, block.NewDisk(block.NamespaceName, "vda")))
